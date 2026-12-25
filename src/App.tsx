@@ -10,6 +10,7 @@ import { HutMenu } from './components/customer/HutMenu';
 import { OrderTracker } from './components/customer/OrderTracker';
 import { HutAvailability } from './components/customer/HutAvailability';
 import { CustomerReservation } from './components/customer/CustomerReservation';
+import { TrackOrder } from './components/customer/TrackOrder';
 
 import { AdminLogin } from './components/admin/AdminLogin';
 import { ProtectedRoute } from './components/admin/ProtectedRoute';
@@ -70,6 +71,15 @@ export default function App() {
                   <>
                     <Navbar />
                     <OrderTracker />
+                  </>
+                }
+              />
+              <Route
+                path="/track"
+                element={
+                  <>
+                    <Navbar />
+                    <TrackOrder />
                   </>
                 }
               />

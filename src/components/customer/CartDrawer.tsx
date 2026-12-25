@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { useCart } from '../../context/CartContext';
 import { formatPKR, calculateOrderPricing } from '../../utils/calculations';
 import { placeOrder } from '../../lib/api';
+import { saveLastOrderToken } from './TrackOrder';
 import { HutTable } from '../../types/database';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -92,6 +93,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
 
         clearCart();
         setIsCartOpen(false);
+        saveLastOrderToken(result.orderToken, result.orderNumber);
         navigate(`/order/${result.orderToken}`);
       }
     } catch (err: unknown) {
@@ -287,14 +289,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
               <div className="flex items-center justify-between text-[#7A6455]">
                 <span>{t('Subtotal')}</span>
                 <span className="tabular-nums font-medium text-[#3B2A1E]">{formatPKR(pricing.subtotal)}</span>
-              </div>
-              <div className="flex items-center justify-between text-[#7A6455]">
-                <span>{t('Government Sales Tax (0%)')}</span>
-                <span className="tabular-nums font-medium text-[#3B2A1E]">{formatPKR(0)}</span>
-              </div>
-              <div className="flex items-center justify-between text-[#7A6455]">
-                <span>{t('Service Charge (0%)')}</span>
-                <span className="tabular-nums font-medium text-[#3B2A1E]">{formatPKR(0)}</span>
               </div>
               <div className="flex items-center justify-between text-base font-heading font-semibold text-[#3B2A1E] pt-2 border-t border-[#E8DCCB]">
                 <span>{t('Total Amount')}</span>

@@ -16,7 +16,8 @@ export const Navbar: React.FC = () => {
     location.pathname.startsWith('/order/') ||
     location.pathname === '/' ||
     location.pathname === '/availability' ||
-    location.pathname === '/reserve';
+    location.pathname === '/reserve' ||
+    location.pathname === '/track';
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF6F0]/95 backdrop-blur-md border-b border-[#E8DCCB] text-[#3B2A1E] transition-colors">
@@ -58,6 +59,14 @@ export const Navbar: React.FC = () => {
               }`}
             >
               {t('Hut Status')}
+            </Link>
+            <Link
+              to="/track"
+              className={`hover:text-[#3B2A1E] transition-colors whitespace-nowrap shrink-0 ${
+                location.pathname === '/track' || location.pathname.startsWith('/order/') ? 'text-[#6B4A32] font-semibold underline underline-offset-4 decoration-[#B98A5E]' : ''
+              }`}
+            >
+              {t('Track Order')}
             </Link>
           </nav>
 

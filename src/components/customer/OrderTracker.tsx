@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { saveLastOrderToken } from './TrackOrder';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   Clock,
@@ -32,6 +33,7 @@ export const OrderTracker: React.FC = () => {
   const [order, setOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   // Call waiter modal
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
@@ -52,6 +54,11 @@ export const OrderTracker: React.FC = () => {
         };
         setOrder(fullOrder);
         setError(null);
+        try {
+          saveLastOrderToken(token!, fullOrder.order_number);
+        } catch {
+          // ignore
+        }
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to fetch order');
@@ -171,6 +178,22 @@ export const OrderTracker: React.FC = () => {
                 <span aria-hidden="true" className="text-[#A8947F]">·</span>
                 <span>{order.table?.name || 'Hut Dining'}</span>
               </div>
+              <button
+                onClick={() => {
+                  const key = order.order_token;
+                  if (!key) return;
+                  if (navigator.clipboard) {
+                    navigator.clipboard.writeText(key).then(() => {
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1500);
+                    });
+                  }
+                }}
+                className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#6B4A32] hover:underline font-body"
+                title="Copy your tracking key"
+              >
+                {copied ? 'Copied tracking key!' : 'Copy tracking key'}
+              </button>
               <h1 className="text-lg sm:text-xl font-heading font-semibold text-[#3B2A1E] mt-0.5">
                 {getHeadline(order.status)}
               </h1>

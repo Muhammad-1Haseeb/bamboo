@@ -9,15 +9,15 @@
 DO $$
 DECLARE
   v_user_id UUID;
-  v_target_email TEXT := 'owner@bamboobites.pk'; -- << REPLACE WITH YOUR EMAIL
+  v_target_email TEXT := 'haseebmohsin24@gmail.com'; -- << REPLACE WITH YOUR EMAIL
 BEGIN
   SELECT id INTO v_user_id FROM auth.users WHERE email = v_target_email;
 
   IF v_user_id IS NOT NULL THEN
     -- Auto-confirm email so sign in works immediately without email service setup:
+    -- Note: `confirmed_at` is a generated column, so only `email_confirmed_at` is set.
     UPDATE auth.users 
-    SET email_confirmed_at = COALESCE(email_confirmed_at, NOW()), 
-        confirmed_at = COALESCE(confirmed_at, NOW())
+    SET email_confirmed_at = COALESCE(email_confirmed_at, NOW())
     WHERE id = v_user_id;
 
     INSERT INTO public.profiles (id, full_name, role, is_active)

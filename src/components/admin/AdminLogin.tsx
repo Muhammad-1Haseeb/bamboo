@@ -48,9 +48,6 @@ export const AdminLogin: React.FC = () => {
           setErrorMsg(error.message);
         } else {
           setSignupSuccess(true);
-          setTimeout(() => {
-            navigate('/admin', { replace: true });
-          }, 1500);
         }
       }
     } catch (err: unknown) {
@@ -113,7 +110,7 @@ export const AdminLogin: React.FC = () => {
               <ShieldCheck className="w-8 h-8 text-[#7A8B5C] mx-auto" />
               <h3 className="text-sm font-semibold text-[#3B2A1E]">Account Created!</h3>
               <p className="text-xs text-[#7A6455]">
-                Your owner profile has been initialized in Supabase. Redirecting to Admin Dashboard...
+                Your account was created. If email confirmation is on, confirm your email first. Then sign in.
               </p>
             </div>
           ) : (
@@ -125,7 +122,7 @@ export const AdminLogin: React.FC = () => {
                     <span className="font-semibold block">{errorMsg}</span>
                     {errorMsg.toLowerCase().includes('not confirmed') && (
                       <p className="text-[11px] text-[#7A6455] leading-relaxed">
-                        Your Supabase project requires email confirmation. You can confirm via your email link, run <code className="bg-[#FAF6F0] px-1 py-0.5 rounded text-[#3B2A1E]">supabase/auth_admin_user.sql</code> in your Supabase SQL editor to auto-confirm, or disable &ldquo;Confirm email&rdquo; in Supabase Dashboard (Authentication &gt; Providers &gt; Email).
+                        Please check your inbox for the confirmation link we sent you. If you did not receive it, ask your administrator to confirm your account, or contact support.
                       </p>
                     )}
                   </div>
@@ -199,7 +196,7 @@ export const AdminLogin: React.FC = () => {
               {mode === 'signup' && (
                 <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DCCB] text-[11px] text-[#7A6455]">
                   <span className="font-semibold text-[#3B2A1E] block mb-0.5">Note:</span>
-                  New accounts are created as customers. After signup, run supabase/auth_admin_user.sql with your email to grant Owner access.
+                  New accounts are created as customers. Contact the restaurant owner to grant staff or owner access.
                 </div>
               )}
 

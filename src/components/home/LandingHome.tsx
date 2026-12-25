@@ -271,6 +271,9 @@ export const LandingHome: React.FC = () => {
             <Link to="/availability" className="hover:text-[#3B2A1E] transition-colors">
               Hut Status
             </Link>
+            <Link to="/track" className="hover:text-[#3B2A1E] transition-colors">
+              Track Order
+            </Link>
             <Link to="/reserve" className="font-semibold text-[#6B4A32] hover:underline">
               Reserve a Hut
             </Link>

@@ -135,10 +135,10 @@ export const BillsManagement: React.FC = () => {
                           #{ord.order_number}
                         </span>
                         <span className="font-medium text-xs text-[#3B2A1E]">
-                          {ord.table?.table_number || 'Hut'}
+                          {ord.table?.table_number || ord.hut?.hut_number || 'Hut'}
                         </span>
                       </div>
-                      <p className="text-xs text-[#7A6455] mt-0.5 truncate">{ord.table?.name}</p>
+                      <p className="text-xs text-[#7A6455] mt-0.5 truncate">{ord.table?.name || ord.hut?.name}</p>
                       <div className="text-[11px] text-[#A8947F] mt-1 tabular-nums">
                         {new Date(ord.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{' '}
                         · {ord.items?.length || 0} items

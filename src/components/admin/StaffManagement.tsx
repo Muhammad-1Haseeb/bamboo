@@ -9,8 +9,10 @@ export const StaffManagement: React.FC = () => {
   const [staffList, setStaffList] = useState<Profile[]>([]);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [newStaffName, setNewStaffName] = useState('');
+  const [newStaffEmail, setNewStaffEmail] = useState('');
   const [newStaffRole, setNewStaffRole] = useState<UserRole>('waiter');
   const [newStaffPhone, setNewStaffPhone] = useState('');
+  const [tempPassword, setTempPassword] = useState<string | null>(null);
 
   const fetchStaff = async () => {
     try {
@@ -48,14 +50,24 @@ export const StaffManagement: React.FC = () => {
       alert('Staff name is required.');
       return;
     }
+    if (!newStaffEmail.trim()) {
+      alert('Staff email is required.');
+      return;
+    }
 
     try {
-      await inviteStaff({
+      const created = await inviteStaff({
         full_name: newStaffName.trim(),
         role: newStaffRole,
         phone: newStaffPhone.trim() || undefined,
+        email: newStaffEmail.trim(),
       });
-      setIsInviteModalOpen(false);
+      const pw = (created as any)?._tempPassword;
+      if (pw) {
+        setTempPassword(pw);
+      } else {
+        setIsInviteModalOpen(false);
+      }
       setNewStaffName('');
       setNewStaffPhone('');
       await fetchStaff();
@@ -86,7 +98,7 @@ export const StaffManagement: React.FC = () => {
 
         {currentUserRole === 'admin' && (
           <button
-            onClick={() => setIsInviteModalOpen(true)}
+            onClick={() => { setTempPassword(null); setIsInviteModalOpen(true); }}
             className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6B4A32] hover:bg-[#5A3D29] text-[#FFFDF9] text-xs font-medium shadow-warm transition min-h-[40px]"
           >
             <Plus className="w-4 h-4 text-[#FFFDF9]" />
@@ -198,6 +210,29 @@ export const StaffManagement: React.FC = () => {
               </button>
             </div>
 
+            {tempPassword ? (
+              <div className="space-y-3 text-xs">
+                <div className="p-3 rounded-xl bg-[#EDF2E8] border border-[#7A8B5C]/30 text-[#3B2A1E] space-y-1">
+                  <p className="font-semibold">Staff account created</p>
+                  <p className="text-[11px] text-[#7A6455]">Share these sign-in details with the staff member:</p>
+                </div>
+                <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DCCB] space-y-1 font-body">
+                  <p><span className="text-[#7A6455]">Email:</span> <span className="font-semibold">{newStaffEmail || '(see created card)'}</span></p>
+                  <p><span className="text-[#7A6455]">Temporary password:</span> <span className="font-semibold select-all">{tempPassword}</span></p>
+                </div>
+                <p className="text-[11px] text-[#7A6455]">Ask them to change the password after first sign-in, or sign in for them and update it.</p>
+                <button
+                  onClick={() => {
+                    setTempPassword(null);
+                    setIsInviteModalOpen(false);
+                  }}
+                  className="w-full py-2.5 rounded-full bg-[#6B4A32] hover:bg-[#5A3D29] text-[#FFFDF9] text-xs font-medium min-h-[40px] transition"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+            <>
             <div className="space-y-3 text-xs">
               <div>
                 <label className="font-medium text-[#7A6455] block mb-1">Full Name</label>
@@ -206,6 +241,17 @@ export const StaffManagement: React.FC = () => {
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
                   placeholder="e.g. Asad Ullah"
+                  className="w-full p-2.5 rounded-xl border border-[#E8DCCB] bg-[#FAF6F0] text-[#3B2A1E] focus:outline-none focus:ring-2 focus:ring-[#6B4A32]"
+                />
+              </div>
+
+              <div>
+                <label className="font-medium text-[#7A6455] block mb-1">Email Address</label>
+                <input
+                  type="email"
+                  value={newStaffEmail}
+                  onChange={(e) => setNewStaffEmail(e.target.value)}
+                  placeholder="staff@bamboobites.pk"
                   className="w-full p-2.5 rounded-xl border border-[#E8DCCB] bg-[#FAF6F0] text-[#3B2A1E] focus:outline-none focus:ring-2 focus:ring-[#6B4A32]"
                 />
               </div>
@@ -246,9 +292,11 @@ export const StaffManagement: React.FC = () => {
                 onClick={handleInvite}
                 className="flex-1 py-2.5 rounded-full bg-[#6B4A32] hover:bg-[#5A3D29] text-[#FFFDF9] text-xs font-medium shadow-warm min-h-[40px] transition"
               >
-                Create Profile
+                Create Staff Account
               </button>
             </div>
+            </>
+            )}
           </div>
         </div>
       )}

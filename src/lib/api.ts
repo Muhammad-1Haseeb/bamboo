@@ -1576,7 +1576,89 @@ export async function inviteStaff(staff: {
   full_name: string;
   role: UserRole;
   phone?: string;
+  email?: string;
+  password?: string;
 }): Promise<Profile> {
+  // Supabase mode: create a real auth account so the staff member can sign in,
+  // then assign the requested role to their profile. Restore the admin session
+  // afterwards because signUp auto-signs-in the new user.
+  if (isSupabaseConfigured && supabase) {
+    if (!staff.email) {
+      throw new Error('Email is required to invite a staff member.');
+    }
+    const tempPassword = staff.password || `Bamboo-${Math.random().toString(36).slice(2, 10)}!`;
+
+    // Save current (admin) session so we can restore it after signUp.
+    const { data: sessionData } = await supabase.auth.getSession();
+    const adminSession = sessionData?.session ?? null;
+
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+      email: staff.email.trim(),
+      password: tempPassword,
+      options: {
+        data: {
+          full_name: staff.full_name.trim(),
+          phone: staff.phone?.trim(),
+        },
+      },
+    });
+
+    if (signUpError) {
+      // Restore admin session just in case.
+      if (adminSession) {
+        await supabase.auth.setSession({
+          access_token: adminSession.access_token,
+          refresh_token: adminSession.refresh_token,
+        });
+      }
+      throw new Error(signUpError.message);
+    }
+
+    const newUserId = signUpData?.user?.id;
+    if (!newUserId) {
+      throw new Error('Failed to create staff account.');
+    }
+
+    // Assign role to the auto-created profile (admin has full access).
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .update({
+        full_name: staff.full_name.trim(),
+        role: staff.role,
+        phone: staff.phone?.trim() || null,
+        is_active: true,
+      })
+      .eq('id', newUserId)
+      .select()
+      .single();
+
+    // Restore admin session.
+    if (adminSession) {
+      await supabase.auth.setSession({
+        access_token: adminSession.access_token,
+        refresh_token: adminSession.refresh_token,
+      });
+    }
+
+    if (profileError) {
+      throw new Error(profileError.message);
+    }
+
+    const profile = (profileData as Profile) || ({
+      id: newUserId,
+      full_name: staff.full_name.trim(),
+      role: staff.role,
+      phone: staff.phone?.trim(),
+      is_active: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    } as Profile);
+
+    // Attach temp password so the UI can show it to the admin.
+    (profile as any)._tempPassword = tempPassword;
+    return profile;
+  }
+
   const newStaff: Profile = {
     id: `staff-${Date.now()}`,
     full_name: staff.full_name,
