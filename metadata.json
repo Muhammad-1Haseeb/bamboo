@@ -1,0 +1,6 @@
+{
+  "name": "Bamboo Bites - Hut Restaurant Ordering & Operations",
+  "description": "Real-time QR hut ordering, kitchen live board, waiter calls, hut occupancy management, and billing system for Bamboo Bites open-air restaurant in Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

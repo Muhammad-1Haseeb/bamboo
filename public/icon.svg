@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="128" fill="#0F382A"/>
+  <!-- Decorative Bamboo and Hut Roof Structure -->
+  <g transform="translate(64, 64) scale(0.75)">
+    <!-- Roof Thatched Canopy -->
+    <path d="M256 40 L460 200 L52 200 Z" fill="#C89B53" stroke="#E2B870" stroke-width="12" stroke-linejoin="round"/>
+    <!-- Roof Ridge detailing -->
+    <path d="M256 40 L256 200" stroke="#8E6527" stroke-width="8" stroke-linecap="round"/>
+    <path d="M160 120 L160 200" stroke="#8E6527" stroke-width="6" stroke-linecap="round"/>
+    <path d="M352 120 L352 200" stroke="#8E6527" stroke-width="6" stroke-linecap="round"/>
+    <!-- Bamboo Columns / Pillars -->
+    <rect x="96" y="200" width="28" height="230" rx="8" fill="#E2B870" stroke="#8E6527" stroke-width="4"/>
+    <rect x="388" y="200" width="28" height="230" rx="8" fill="#E2B870" stroke="#8E6527" stroke-width="4"/>
+    <rect x="242" y="200" width="28" height="230" rx="8" fill="#E2B870" stroke="#8E6527" stroke-width="4"/>
+    <!-- Bamboo Joints -->
+    <line x1="94" y1="260" x2="126" y2="260" stroke="#5C4018" stroke-width="6" stroke-linecap="round"/>
+    <line x1="94" y1="330" x2="126" y2="330" stroke="#5C4018" stroke-width="6" stroke-linecap="round"/>
+    <line x1="386" y1="260" x2="418" y2="260" stroke="#5C4018" stroke-width="6" stroke-linecap="round"/>
+    <line x1="386" y1="330" x2="418" y2="330" stroke="#5C4018" stroke-width="6" stroke-linecap="round"/>
+    <line x1="240" y1="260" x2="272" y2="260" stroke="#5C4018" stroke-width="6" stroke-linecap="round"/>
+    <line x1="240" y1="330" x2="272" y2="330" stroke="#5C4018" stroke-width="6" stroke-linecap="round"/>
+    <!-- Platform Base -->
+    <rect x="60" y="420" width="392" height="40" rx="10" fill="#8E6527"/>
+    <!-- Warm Lantern inside Hut -->
+    <circle cx="256" cy="270" r="26" fill="#FDE047" opacity="0.9"/>
+    <circle cx="256" cy="270" r="14" fill="#FEF08A"/>
+    <!-- Steam / Aroma swirls from delicious food -->
+    <path d="M246 170 Q256 150 248 130" stroke="#FEF08A" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M266 170 Q276 150 268 130" stroke="#FEF08A" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
