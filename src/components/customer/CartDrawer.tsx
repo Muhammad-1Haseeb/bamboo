@@ -8,6 +8,7 @@ import { placeOrder } from '../../lib/api';
 import { saveLastOrderToken } from './TrackOrder';
 import { HutTable } from '../../types/database';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSettings } from '../../context/SettingsContext';
 
 interface CartDrawerProps {
   currentHut: HutTable | null;
@@ -16,6 +17,7 @@ interface CartDrawerProps {
 export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { settings } = useSettings();
   const {
     cart,
     updateQuantity,
@@ -40,11 +42,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
     optionsPriceDelta: 0,
   }));
 
-  const pricing = calculateOrderPricing(pricingInputs, 0.0, 0.0);
+  const pricing = calculateOrderPricing(
+    pricingInputs,
+    settings?.tax_percentage ?? 0,
+    settings?.service_charge_percentage ?? 0
+  );
 
   const handlePlaceOrder = async () => {
     if (!currentHut) {
       setErrorMessage('Please scan a valid hut QR code before ordering.');
+      return;
+    }
+
+    if (settings?.is_ordering_enabled === false) {
+      setErrorMessage('Kitchen is currently not accepting new orders.');
       return;
     }
 
@@ -125,7 +136,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
                   : t('Your Dining Order')}
               </h2>
               <p className="text-xs text-[#7A6455] font-medium font-body">
-                {currentHut ? `${currentHut.name} · ${currentHut.hut_number || currentHut.table_number}` : 'Bamboo Bites'}
+                {currentHut ? `${currentHut.name} · ${currentHut.hut_number || currentHut.table_number}` : settings?.restaurant_name || 'Bamboo Bites'}
               </p>
             </div>
           </div>
@@ -290,6 +301,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
                 <span>{t('Subtotal')}</span>
                 <span className="tabular-nums font-medium text-[#3B2A1E]">{formatPKR(pricing.subtotal)}</span>
               </div>
+              {pricing.taxAmount > 0 && (
+                <div className="flex items-center justify-between text-[#7A6455]">
+                  <span>{t('Sales Tax')} ({settings?.tax_percentage}%)</span>
+                  <span className="tabular-nums font-medium text-[#3B2A1E]">{formatPKR(pricing.taxAmount)}</span>
+                </div>
+              )}
+              {pricing.serviceChargeAmount > 0 && (
+                <div className="flex items-center justify-between text-[#7A6455]">
+                  <span>{t('Service Charge')} ({settings?.service_charge_percentage}%)</span>
+                  <span className="tabular-nums font-medium text-[#3B2A1E]">{formatPKR(pricing.serviceChargeAmount)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-base font-heading font-semibold text-[#3B2A1E] pt-2 border-t border-[#E8DCCB]">
                 <span>{t('Total Amount')}</span>
                 <span className="tabular-nums text-[#6B4A32] font-semibold">{formatPKR(pricing.total)}</span>
@@ -298,7 +321,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ currentHut }) => {
 
             <button
               onClick={handlePlaceOrder}
-              disabled={isSubmitting || cart.length === 0}
+              disabled={isSubmitting || cart.length === 0 || settings?.is_ordering_enabled === false}
               className="w-full py-3.5 px-5 rounded-full bg-[#6B4A32] hover:bg-[#5A3D29] text-[#FFFDF9] font-medium text-sm flex items-center justify-center gap-2 shadow-warm-lg active:scale-[0.98] transition min-h-[48px] disabled:opacity-50"
             >
               {isSubmitting ? (

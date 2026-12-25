@@ -17,6 +17,7 @@ import { getHutByCode, getTableByCode, getMenu } from '../../lib/api';
 import { HutTable, Table, MenuCategory, MenuItem, ItemOption } from '../../types/database';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSettings } from '../../context/SettingsContext';
 import { formatPKR } from '../../utils/calculations';
 import { ItemCustomizerModal } from './ItemCustomizerModal';
 import { CartDrawer } from './CartDrawer';
@@ -25,6 +26,7 @@ import { CallWaiterModal } from './CallWaiterModal';
 export const HutMenu: React.FC = () => {
   const { tableCode } = useParams<{ tableCode: string }>();
   const { t } = useLanguage();
+  const { settings } = useSettings();
   const { addToCart, setActiveHutCode, totalItemCount, subtotal, setIsCartOpen } = useCart();
 
   const [hut, setHut] = useState<HutTable | Table | null>(null);
@@ -197,6 +199,14 @@ export const HutMenu: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {settings?.is_ordering_enabled === false && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
+          <div className="p-3.5 rounded-xl bg-[#F9EBE6] border border-[#C2674A]/30 text-[#C2674A] text-xs font-medium">
+            Kitchen is currently not accepting new orders. You can still browse the menu.
+          </div>
+        </div>
+      )}
 
       {/* Main Menu Container */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">

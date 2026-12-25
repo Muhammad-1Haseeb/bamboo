@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { SettingsProvider } from './context/SettingsContext';
 import { Navbar } from './components/common/Navbar';
 import { OfflineIndicator } from './components/common/OfflineIndicator';
 import { LandingHome } from './components/home/LandingHome';
@@ -33,8 +34,9 @@ export default function App() {
     <ErrorBoundary>
     <LanguageProvider>
       <AuthProvider>
-        <CartProvider>
-          <BrowserRouter>
+        <SettingsProvider>
+          <CartProvider>
+            <BrowserRouter>
             <OfflineIndicator />
             <Routes>
               {/* Customer Routes (Completely separate, zero admin links) */}
@@ -212,7 +214,8 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
-        </CartProvider>
+          </CartProvider>
+        </SettingsProvider>
       </AuthProvider>
     </LanguageProvider>
     </ErrorBoundary>

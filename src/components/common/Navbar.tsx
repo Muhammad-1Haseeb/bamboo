@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ShoppingBag, Languages } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useSettings } from '../../context/SettingsContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { formatPKR } from '../../utils/calculations';
@@ -9,6 +10,7 @@ import { formatPKR } from '../../utils/calculations';
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const { totalItemCount, subtotal, setIsCartOpen } = useCart();
+  const { settings } = useSettings();
   const { isUrdu, toggleLang, t } = useLanguage();
 
   const isCustomerPage =
@@ -31,7 +33,7 @@ export const Navbar: React.FC = () => {
             <span className="w-8 h-8 rounded-full bg-[#6B4A32] text-[#FFFDF9] flex items-center justify-center text-sm shadow-warm">
               🎋
             </span>
-            <span className="font-heading">Bamboo Bites</span>
+            <span className="font-heading">{settings?.restaurant_name || 'Bamboo Bites'}</span>
           </Link>
 
           {/* Zone 2: Clean Customer Navigation Links */}

@@ -16,10 +16,12 @@ import { getHuts, getTables, getMenu } from '../../lib/api';
 import { HutTable, MenuItem } from '../../types/database';
 import { formatPKR } from '../../utils/calculations';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSettings } from '../../context/SettingsContext';
 import heroImg from '../../assets/images/bamboo_bites_hero_1797778564890.jpg';
 
 export const LandingHome: React.FC = () => {
   const { t } = useLanguage();
+  const { settings } = useSettings();
   const [huts, setHuts] = useState<HutTable[]>([]);
   const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([]);
 
@@ -262,10 +264,10 @@ export const LandingHome: React.FC = () => {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A6455] font-body">
           <div className="flex items-center gap-2 font-heading font-semibold text-sm text-[#3B2A1E]">
             <span>🎋</span>
-            <span>Bamboo Bites Restaurant · Pakistan</span>
+            <span>{settings?.restaurant_name || 'Bamboo Bites'} · Pakistan</span>
           </div>
           <div>
-            Open Daily 12:00 PM &ndash; 01:00 AM · Ring Road Lawn, Lahore · +92 300 8472910
+            Open Daily {settings?.opening_time || '12:00 PM'} &ndash; {settings?.closing_time || '01:00 AM'} · {settings?.address || 'Ring Road Lawn, Lahore'} · {settings?.contact_phone || '+92 300 8472910'}
           </div>
           <div className="flex items-center gap-4">
             <Link to="/availability" className="hover:text-[#3B2A1E] transition-colors">
