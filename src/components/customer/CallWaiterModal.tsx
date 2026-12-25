@@ -24,14 +24,17 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleSend = async () => {
     setIsSubmitting(true);
+    setErrorMsg(null);
     try {
-      const kind = (currentHut as any)?.hut_number ? 'hut' : 'table';
-      await createServiceRequest(currentHut.id, requestType, notes.trim() || undefined, orderId, kind);
+      // Let the API resolve table vs hut from the database (more reliable than
+      // guessing from hut_number, which may be null on some records).
+      await createServiceRequest(currentHut.id, requestType, notes.trim() || undefined, orderId);
       setIsSuccess(true);
       setTimeout(() => {
         setIsSuccess(false);
@@ -39,6 +42,7 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
       }, 2400);
     } catch (e) {
       console.error(e);
+      setErrorMsg(e instanceof Error ? e.message : 'Request failed. Please try again or call a waiter directly.');
     } finally {
       setIsSubmitting(false);
     }
@@ -152,6 +156,12 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
                 className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E8DCCB] bg-[#FFFDF9] text-[#3B2A1E] placeholder:text-[#A8947F] focus:outline-none focus:ring-2 focus:ring-[#6B4A32] font-body"
               />
             </div>
+
+            {errorMsg && (
+              <div className="text-xs text-[#C2674A] bg-[#F9EBE6] border border-[#F3D7CE] rounded-xl p-3 font-body">
+                {errorMsg}
+              </div>
+            )}
 
             <button
               onClick={handleSend}

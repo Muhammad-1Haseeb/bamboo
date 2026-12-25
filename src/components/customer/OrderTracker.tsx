@@ -16,7 +16,7 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
-import { getOrderByToken, subscribeToOrders } from '../../lib/api';
+import { getOrderByToken, subscribeToOrderById } from '../../lib/api';
 import { Order, OrderStatus } from '../../types/database';
 import { formatPKR } from '../../utils/calculations';
 import { getStatusConfig } from '../../utils/statusRules';
@@ -34,6 +34,7 @@ export const OrderTracker: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   // Call waiter modal
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
@@ -70,15 +71,24 @@ export const OrderTracker: React.FC = () => {
   useEffect(() => {
     fetchOrder();
 
-    // Realtime subscription for live updates
-    const unsubscribe = subscribeToOrders(() => {
+    // Polling fallback so status updates arrive even on weak mobile internet
+    // or when realtime is blocked by RLS.
+    const interval = setInterval(() => {
       fetchOrder();
-    });
+    }, 6000);
+
+    // Realtime subscription for this specific order (does not depend on the
+    // staff-only getLiveOrders query).
+    let unsubRealtime = () => {};
+    if (order?.id) {
+      unsubRealtime = subscribeToOrderById(order.id, fetchOrder);
+    }
 
     return () => {
-      unsubscribe();
+      clearInterval(interval);
+      unsubRealtime();
     };
-  }, [fetchOrder]);
+  }, [fetchOrder, order?.id]);
 
   const handleAddMoreItems = () => {
     if (!order || !order.table) return;
@@ -178,22 +188,6 @@ export const OrderTracker: React.FC = () => {
                 <span aria-hidden="true" className="text-[#A8947F]">·</span>
                 <span>{order.table?.name || 'Hut Dining'}</span>
               </div>
-              <button
-                onClick={() => {
-                  const key = order.order_token;
-                  if (!key) return;
-                  if (navigator.clipboard) {
-                    navigator.clipboard.writeText(key).then(() => {
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
-                    });
-                  }
-                }}
-                className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#6B4A32] hover:underline font-body"
-                title="Copy your tracking key"
-              >
-                {copied ? 'Copied tracking key!' : 'Copy tracking key'}
-              </button>
               <h1 className="text-lg sm:text-xl font-heading font-semibold text-[#3B2A1E] mt-0.5">
                 {getHeadline(order.status)}
               </h1>
@@ -212,6 +206,83 @@ export const OrderTracker: React.FC = () => {
       </div>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* Tracking key card - make the ID obvious so customers can find it later */}
+        <div className="bg-[#FFFDF9] rounded-2xl p-4 sm:p-5 border border-[#E8DCCB] shadow-warm space-y-3">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7A6455]">
+                {t('Your Order Tracking Key')}
+              </p>
+              <p className="text-xs text-[#7A6455] font-body mt-1 leading-relaxed">
+                {t('Save this key or the link below. You can use it anytime on the Track Order page to reopen this tracker.')}
+              </p>
+            </div>
+            <span className="text-xs tabular-nums text-[#7A6455] font-body shrink-0">
+              Order #{order.order_number}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 bg-[#FAF6F0] border border-[#E8DCCB] rounded-xl px-3 py-2.5">
+            <code className="flex-1 min-w-0 text-[11px] sm:text-xs font-mono text-[#3B2A1E] break-all select-all">
+              {order.order_token}
+            </code>
+            <button
+              onClick={() => {
+                const key = order.order_token;
+                if (!key) return;
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(key).then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1500);
+                  });
+                }
+              }}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-[#6B4A32] hover:bg-[#5A3D29] text-[#FFFDF9] text-[11px] font-medium shadow-warm transition min-h-[32px]"
+            >
+              {copied ? 'Copied!' : 'Copy key'}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => {
+                const url = `${window.location.origin}/order/${order.order_token}`;
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(url).then(() => {
+                    setLinkCopied(true);
+                    setTimeout(() => setLinkCopied(false), 1500);
+                  });
+                }
+              }}
+              className="flex-1 min-w-[140px] py-2 px-3 rounded-full bg-[#F3EBE0] hover:bg-[#EADBC9] text-[#3B2A1E] text-[11px] font-medium transition min-h-[36px] flex items-center justify-center gap-1.5"
+            >
+              {linkCopied ? 'Link copied!' : 'Copy tracking link'}
+            </button>
+            <button
+              onClick={() => {
+                const url = `${window.location.origin}/order/${order.order_token}`;
+                const text = `Track my Bamboo Bites order #${order.order_number}: ${url}`;
+                const wa = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                if (navigator.share) {
+                  navigator
+                    .share({ title: `Order #${order.order_number}`, text, url })
+                    .catch(() => window.open(wa, '_blank'));
+                } else {
+                  window.open(wa, '_blank');
+                }
+              }}
+              className="flex-1 min-w-[140px] py-2 px-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] text-white text-[11px] font-medium transition min-h-[36px] flex items-center justify-center gap-1.5"
+            >
+              Share / WhatsApp
+            </button>
+            <Link
+              to="/track"
+              className="flex-1 min-w-[140px] py-2 px-3 rounded-full bg-[#FFFDF9] hover:bg-[#F3EBE0] text-[#7A6455] hover:text-[#3B2A1E] border border-[#E8DCCB] text-[11px] font-medium transition min-h-[36px] flex items-center justify-center gap-1.5"
+            >
+              Open Track Order page
+            </Link>
+          </div>
+        </div>
         {/* Status Stepper Card */}
         <div className="bg-[#FFFDF9] rounded-2xl p-5 sm:p-7 border border-[#E8DCCB] shadow-warm space-y-6">
           <div className="flex items-start justify-between gap-3">

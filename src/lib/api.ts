@@ -820,6 +820,52 @@ export async function getOrderByToken(token: string): Promise<{
   };
 }
 
+export async function getOrderByNumberAndPhone(
+  orderNumber: number,
+  phone: string
+): Promise<{
+  order: Order | null;
+  table: Table | null;
+  hut: Hut | null;
+  items: OrderItem[];
+  events: OrderEvent[];
+}> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc('get_order_by_number_and_phone', {
+      p_order_number: orderNumber,
+      p_phone: phone,
+    });
+    if (!error && data && data.success) {
+      return {
+        order: data.order,
+        table: data.table,
+        hut: data.hut,
+        items: data.items || [],
+        events: data.events || [],
+      };
+    }
+  }
+
+  const norm = (s: string) => (s || '').replace(/[^0-9]/g, '');
+  const target = norm(phone);
+  const order = localOrders.find(
+    (o) =>
+      o.order_number === orderNumber &&
+      o.customer_phone &&
+      (norm(o.customer_phone).endsWith(target) || target.endsWith(norm(o.customer_phone)))
+  );
+  if (!order) return { order: null, table: null, hut: null, items: [], events: [] };
+  const table = localTables.find((t) => t.id === order.table_id) || null;
+  const hut = localHuts.find((h) => h.id === order.hut_id) || null;
+  return {
+    order,
+    table,
+    hut,
+    items: order.items || [],
+    events: order.events || [],
+  };
+}
+
 export async function placeOrder(input: {
   tableId?: string | null;
   hutId?: string | null;
@@ -1385,7 +1431,7 @@ export async function requestBill(params: {
       .from('service_requests')
       .select('*, table:tables(*), hut:huts(*)')
       .eq('request_type', 'request_bill')
-      .in('status', ['pending', 'acknowledged', 'in_progress', 'completed'])
+      .in('status', ['pending', 'acknowledged', 'in_progress'])
       .or(`table_id.eq.${resolvedTableId || '00000000-0000-0000-0000-000000000000'},hut_id.eq.${resolvedHutId || '00000000-0000-0000-0000-000000000000'}`)
       .limit(1);
     if (existing && existing.length > 0) {
@@ -1451,23 +1497,24 @@ export async function createServiceRequest(
   orderId?: string,
   resourceKind?: 'table' | 'hut'
 ): Promise<ServiceRequest> {
-  // Detect kind when not provided.
-  let kind = resourceKind;
-  if (!kind) {
-    if (localTables.some((t) => t.id === resourceId)) kind = 'table';
-    else if (localHuts.some((h) => h.id === resourceId)) kind = 'hut';
+  // Resolve whether resourceId is a table or a hut. Verify against the DB in
+  // Supabase mode so a wrong hint from the UI cannot mis-route the request.
+  let kind: 'table' | 'hut' | undefined;
+  if (localTables.some((t) => t.id === resourceId)) kind = 'table';
+  else if (localHuts.some((h) => h.id === resourceId)) kind = 'hut';
+  else if (isSupabaseConfigured && supabase) {
+    const { data: hut } = await supabase.from('huts').select('id').eq('id', resourceId).maybeSingle();
+    if (hut) kind = 'hut';
     else {
-      // Supabase mode: try to resolve by checking huts first, then tables.
-      if (isSupabaseConfigured && supabase) {
-        const { data: hut } = await supabase.from('huts').select('id').eq('id', resourceId).maybeSingle();
-        if (hut) kind = 'hut';
-        else {
-          const { data: tbl } = await supabase.from('tables').select('id').eq('id', resourceId).maybeSingle();
-          if (tbl) kind = 'table';
-        }
-      }
+      const { data: tbl } = await supabase.from('tables').select('id').eq('id', resourceId).maybeSingle();
+      if (tbl) kind = 'table';
     }
   }
+  // Honour an explicit hint only if it matches the resolved kind.
+  if (resourceKind && (kind === undefined || kind === resourceKind)) {
+    kind = resourceKind;
+  }
+  if (!kind) kind = resourceKind || 'hut';
   const params = kind === 'table'
     ? { tableId: resourceId, orderId }
     : { hutId: resourceId, orderId };
@@ -1676,6 +1723,26 @@ export async function inviteStaff(staff: {
 /* ====================================================================
  * REALTIME SUBSCRIPTIONS
  * ==================================================================== */
+export function subscribeToOrderById(orderId: string, callback: () => void): () => void {
+  if (!isSupabaseConfigured || !supabase || !orderId) return () => {};
+  let channel: RealtimeChannel | null = null;
+  try {
+    channel = supabase
+      .channel(`order-track-${orderId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, () => {
+        try { callback(); } catch { /* ignore */ }
+      })
+      .subscribe();
+  } catch {
+    // ignore subscription errors; polling fallback covers updates
+  }
+  return () => {
+    if (channel && supabase) {
+      try { supabase.removeChannel(channel); } catch { /* ignore */ }
+    }
+  };
+}
+
 export function subscribeToOrders(callback: Listener<Order[]>): () => void {
   orderListeners.add(callback);
   let channel: RealtimeChannel | null = null;
