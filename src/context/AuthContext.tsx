@@ -29,7 +29,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [previewRole, setPreviewRole] = useState<UserRole | null>(null);
 
-  const fetchProfile = async (userId: string): Promise<Profile | null> => {
+  const fetchProfile = async (userId: string, attempt = 0): Promise<Profile | null> => {
     if (!isSupabaseConfigured || !supabase) return null;
     try {
       const { data, error } = await supabase
@@ -38,7 +38,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .eq('id', userId)
         .maybeSingle();
 
-      if (!error && data) {
+      if (error) {
+        // Transient/network error: retry once before giving up.
+        if (attempt < 1) {
+          await new Promise((r) => setTimeout(r, 800));
+          return fetchProfile(userId, attempt + 1);
+        }
+        console.warn('Failed to fetch user profile:', error.message);
+        return null;
+      }
+
+      if (data) {
         const prof = data as Profile;
         if (!prof.is_active) {
           setProfile(null);
@@ -47,11 +57,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setProfile(prof);
         return prof;
       }
+      // No row found (not a staff profile).
       setProfile(null);
       return null;
     } catch (e) {
+      if (attempt < 1) {
+        await new Promise((r) => setTimeout(r, 800));
+        return fetchProfile(userId, attempt + 1);
+      }
       console.warn('Failed to fetch user profile:', e);
-      setProfile(null);
       return null;
     }
   };

@@ -9,7 +9,7 @@
 DO $$
 DECLARE
   v_user_id UUID;
-  v_target_email TEXT := 'haseebmohsin24@gmail.com'; -- << REPLACE WITH YOUR EMAIL
+  v_target_email TEXT := 'muhammadhaseeb6126@gmail.com'; -- << REPLACE WITH YOUR EMAIL
 BEGIN
   SELECT id INTO v_user_id FROM auth.users WHERE email = v_target_email;
 

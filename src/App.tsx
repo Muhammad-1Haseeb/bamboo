@@ -13,21 +13,22 @@ import { HutAvailability } from './components/customer/HutAvailability';
 import { CustomerReservation } from './components/customer/CustomerReservation';
 import { TrackOrder } from './components/customer/TrackOrder';
 
-import { AdminLogin } from './components/admin/AdminLogin';
-import { ProtectedRoute } from './components/admin/ProtectedRoute';
-import { AdminLayout } from './components/admin/AdminLayout';
-import { LiveOrdersBoard } from './components/admin/LiveOrdersBoard';
-import { AdminDashboard } from './components/admin/AdminDashboard';
-import { TableManagement } from './components/admin/TableManagement';
-import { HutManagement } from './components/admin/HutManagement';
-import { MenuManagement } from './components/admin/MenuManagement';
-import { ReservationManagement } from './components/admin/ReservationManagement';
-import { BillsManagement } from './components/admin/BillsManagement';
-import { DashboardAnalytics } from './components/admin/DashboardAnalytics';
-import { CustomerManagement } from './components/admin/CustomerManagement';
-import { StaffManagement } from './components/admin/StaffManagement';
-import { SettingsPage } from './components/admin/SettingsPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { Suspense, lazy } from 'react';
+const AdminLogin = lazy(() => import('./components/admin/AdminLogin').then((m) => ({ default: m.AdminLogin })));
+const ProtectedRoute = lazy(() => import('./components/admin/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute })));
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
+const LiveOrdersBoard = lazy(() => import('./components/admin/LiveOrdersBoard').then((m) => ({ default: m.LiveOrdersBoard })));
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const TableManagement = lazy(() => import('./components/admin/TableManagement').then((m) => ({ default: m.TableManagement })));
+const HutManagement = lazy(() => import('./components/admin/HutManagement').then((m) => ({ default: m.HutManagement })));
+const MenuManagement = lazy(() => import('./components/admin/MenuManagement').then((m) => ({ default: m.MenuManagement })));
+const ReservationManagement = lazy(() => import('./components/admin/ReservationManagement').then((m) => ({ default: m.ReservationManagement })));
+const BillsManagement = lazy(() => import('./components/admin/BillsManagement').then((m) => ({ default: m.BillsManagement })));
+const DashboardAnalytics = lazy(() => import('./components/admin/DashboardAnalytics').then((m) => ({ default: m.DashboardAnalytics })));
+const CustomerManagement = lazy(() => import('./components/admin/CustomerManagement').then((m) => ({ default: m.CustomerManagement })));
+const StaffManagement = lazy(() => import('./components/admin/StaffManagement').then((m) => ({ default: m.StaffManagement })));
+const SettingsPage = lazy(() => import('./components/admin/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
         <SettingsProvider>
           <CartProvider>
             <BrowserRouter>
+            <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-gray-500">Loading...</div>}>
             <OfflineIndicator />
             <Routes>
               {/* Customer Routes (Completely separate, zero admin links) */}
@@ -213,6 +215,7 @@ export default function App() {
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+          </Suspense>
           </BrowserRouter>
           </CartProvider>
         </SettingsProvider>
